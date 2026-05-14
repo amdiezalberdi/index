@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boarding Pass · Certificación DTI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-dark: #0d2a4a;
+  --blue-mid: #1a5c8a;
+  --blue: #2B8CB8;
+  --blue-light: #4DB8E8;
+  --green: #6BBF4E;
+  --orange: #E8873A;
+  --bg-page: #f0f4f8;
+  --border: #d8e8f0;
+  --text: #1a2a3a;
+  --muted: #7a90a4;
+  --hint: #a0b4c4;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg-page); color: var(--text); min-height: 100vh; }
+
+.site-header {
+  background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-label { font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 3px; }
+.header-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #fff; }
+.header-title span { color: var(--blue-light); }
+.header-meta { text-align: right; font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+.header-meta strong { color: var(--orange); font-size: 14px; font-weight: 700; display: block; }
+
+.lang-bar { display: flex; justify-content: center; gap: 8px; padding: 22px 0 0; }
+.lang-btn { background: transparent; border: 1.5px solid var(--border); color: var(--muted); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; padding: 6px 20px; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+.lang-btn.active { background: var(--blue-light); border-color: var(--blue-light); color: #fff; }
+
+.form-wrap { max-width: 620px; margin: 0 auto; padding: 24px 20px 40px; }
+.form-intro { text-align: center; margin-bottom: 24px; }
+.form-intro h2 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--blue-dark); margin-bottom: 6px; }
+.form-intro p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.field-group.full { grid-template-columns: 1fr; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--blue-mid); }
+.field .hint { font-size: 11px; color: var(--hint); font-style: italic; margin-top: -2px; line-height: 1.4; }
+.field input, .field textarea { background: #fff; border: 1.5px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 13px; outline: none; transition: border-color 0.2s; resize: none; }
+.field input:focus, .field textarea:focus { border-color: var(--blue-light); }
+.field textarea { min-height: 76px; }
+
+.photo-upload-area { display: flex; align-items: center; gap: 16px; }
+.photo-preview-circle { width: 70px; height: 70px; border-radius: 50%; border: 2px dashed var(--border); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #f5f9fc; cursor: pointer; transition: border-color 0.2s; }
+.photo-preview-circle:hover { border-color: var(--blue-light); }
+.photo-preview-circle img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.photo-placeholder-icon { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--hint); font-size: 10px; text-align: center; }
+.photo-placeholder-icon svg { opacity: 0.6; }
+.photo-upload-info p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.photo-change { display: none; font-size: 11px; color: var(--blue-light); cursor: pointer; margin-top: 3px; }
+input[type="file"] { display: none; }
+
+.btn-generate { width: 100%; background: linear-gradient(135deg, var(--blue-mid) 0%, var(--blue-light) 100%); border: none; border-radius: 10px; color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; padding: 14px; cursor: pointer; margin-top: 6px; transition: opacity 0.2s, transform 0.15s; }
+.btn-generate:hover { opacity: 0.9; transform: translateY(-1px); }
+
+#bp-section { display: none; max-width: 680px; margin: 0 auto; padding: 0 20px 60px; animation: fadeUp 0.45s ease both; }
+#bp-section.visible { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+.bp-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 40px rgba(13,42,74,0.13); border: 1px solid #e0ecf5; }
+
+.bp-header { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%); padding: 16px 22px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+.bp-network-label { font-family: 'Space Grotesk', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 3px; }
+.bp-course-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+.bp-modality { font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 3px; }
+.bp-header-right { text-align: right; }
+.bp-edition-label { font-size: 9px; color: rgba(255,255,255,0.38); letter-spacing: 0.1em; text-transform: uppercase; }
+.bp-edition-num { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--orange); }
+.bp-dates { font-size: 11px; color: rgba(255,255,255,0.48); }
+
+.bp-body { padding: 20px 22px 16px; display: flex; gap: 18px; align-items: flex-start; }
+.bp-photo { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #e0ecf5; }
+.bp-photo-initials { width: 78px; height: 78px; border-radius: 50%; background: linear-gradient(135deg, var(--blue-mid), var(--blue-light)); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 25px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.bp-main { flex: 1; }
+
+.bp-route { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.bp-origin-code { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: var(--blue-dark); line-height: 1; }
+.bp-dest-code { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: var(--orange); line-height: 1; }
+.bp-route-mid { display: flex; align-items: center; flex: 1; gap: 5px; }
+.bp-route-line { height: 1px; flex: 1; background: linear-gradient(to right, #b8d8ec, var(--orange)); }
+.bp-arrow { color: var(--blue-light); font-size: 13px; }
+.bp-sub { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+.bp-sub-right { text-align: right; }
+
+.bp-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bp-field-label { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 3px; }
+.bp-field-value { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; }
+
+.bp-bio { background: #f9fcff; padding: 14px 22px; border-top: 1px solid #e8f2f8; border-bottom: 1px solid #e8f2f8; }
+.bp-section-label { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 7px; display: flex; align-items: center; gap: 7px; }
+.bp-section-label::before { content: ''; display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.bp-bio .bp-section-label { color: var(--green); }
+.bp-bio .bp-section-label::before { background: var(--green); }
+.bp-section-text { font-size: 13px; color: #334455; line-height: 1.6; }
+
+.bp-tear { position: relative; height: 22px; background: #f4f8fb; display: flex; align-items: center; }
+.bp-tear::before, .bp-tear::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--bg-page); position: absolute; top: 50%; transform: translateY(-50%); }
+.bp-tear::before { left: -10px; }
+.bp-tear::after  { right: -10px; }
+.bp-tear-line { flex: 1; margin: 0 14px; border-top: 2px dashed #c0d8ea; }
+
+.bp-expectativa { background: #f4f8fb; padding: 14px 22px 16px; }
+.bp-expectativa .bp-section-label { color: var(--blue-light); }
+.bp-expectativa .bp-section-label::before { background: var(--blue-light); }
+.bp-section-text.italic { font-style: italic; }
+
+.bp-footer { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%); padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; }
+.bp-barcode { display: flex; align-items: flex-end; gap: 2px; height: 30px; }
+.bp-barcode span { display: inline-block; width: 2.5px; background: rgba(77,184,232,0.55); border-radius: 1px; }
+.bp-footer-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.32); letter-spacing: 0.07em; }
+
+.bp-actions { display: flex; gap: 12px; margin-top: 18px; justify-content: center; }
+.btn-action { background: transparent; border: 1.5px solid var(--border); border-radius: 8px; color: var(--blue-mid); font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; padding: 9px 22px; cursor: pointer; transition: all 0.2s; }
+.btn-action:hover { border-color: var(--blue-light); color: var(--blue-light); }
+.btn-action.primary { background: var(--blue-mid); border-color: var(--blue-mid); color: #fff; }
+.btn-action.primary:hover { background: var(--blue-light); border-color: var(--blue-light); }
+
+@media (max-width: 500px) {
+  .field-group { grid-template-columns: 1fr; }
+  .bp-fields { grid-template-columns: 1fr; }
+  .site-header { flex-direction: column; gap: 8px; }
+  .header-meta { text-align: left; }
+}
+@media print {
+  body > *:not(#bp-section) { display: none !important; }
+  #bp-section { display: block !important; padding: 0; max-width: 100%; }
+  .bp-actions { display: none !important; }
+  .bp-card { box-shadow: none; border-radius: 0; }
+  .bp-tear::before, .bp-tear::after { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <div class="header-label" id="lbl-network">RED IBEROAMERICANA DTI</div>
+    <div class="header-title">Certificación de Consultores y Auditores <span>DTI</span></div>
+  </div>
+  <div class="header-meta">
+    <strong id="lbl-edition">3.ª edición</strong>
+    <span id="lbl-dates">Mayo–julio 2026</span>
+  </div>
+</header>
+
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('es')">Español</button>
+  <button class="lang-btn" onclick="setLang('pt')">Português</button>
+</div>
+
+<div class="form-wrap">
+  <div class="form-intro">
+    <h2 id="lbl-form-title">Tu boarding pass de embarque</h2>
+    <p id="lbl-form-sub">Completá los datos y generá tu tarjeta para compartir en el Padlet del curso.</p>
+  </div>
+
+  <div class="field-group full">
+    <div class="field">
+      <label id="lbl-photo">Foto</label>
+      <div class="photo-upload-area">
+        <div class="photo-preview-circle" onclick="document.getElementById('photo-input').click()">
+          <img id="photo-preview-img" src="" alt="">
+          <div class="photo-placeholder-icon" id="photo-placeholder-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            <span id="lbl-photo-add">Agregar</span>
+          </div>
+        </div>
+        <div class="photo-upload-info">
+          <p id="lbl-photo-hint">Subí una foto tuya. Se mostrará en tu tarjeta y no se envía a ningún servidor.</p>
+          <span class="photo-change" id="lbl-photo-change" onclick="document.getElementById('photo-input').click()">Cambiar foto</span>
+        </div>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" onchange="handlePhoto(event)">
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:14px">
+    <div class="field">
+      <label id="lbl-name-label">Nombre completo</label>
+      <input type="text" id="f-name" oninput="updateBP()" placeholder="Ana García">
+    </div>
+    <div class="field">
+      <label id="lbl-country-label">País / Ciudad de origen</label>
+      <input type="text" id="f-country" oninput="updateBP()" placeholder="Argentina">
+    </div>
+  </div>
+
+  <div class="field-group full">
+    <div class="field">
+      <label id="lbl-dest-label">Destino de trabajo o interés</label>
+      <input type="text" id="f-dest" oninput="updateBP()" placeholder="Mar del Plata, Buenos Aires...">
+    </div>
+  </div>
+
+  <div class="field-group full">
+    <div class="field">
+      <label id="lbl-bio-label">Quién viaja</label>
+      <span class="hint" id="lbl-bio-hint">Contá brevemente quién sos y desde dónde llegás al mundo del DTI</span>
+      <textarea id="f-bio" oninput="updateBP()" placeholder="Soy consultora en turismo hace 10 años, llegué al DTI buscando herramientas para transformar destinos..."></textarea>
+    </div>
+  </div>
+
+  <div class="field-group full">
+    <div class="field">
+      <label id="lbl-exp-label">Con esta expectativa a bordo</label>
+      <textarea id="f-exp" oninput="updateBP()" placeholder="Espero llevarme herramientas concretas para aplicar en mi destino..."></textarea>
+    </div>
+  </div>
+
+  <button class="btn-generate" onclick="showBP()" id="lbl-btn-generate">✈ Generar mi boarding pass</button>
+</div>
+
+<div id="bp-section">
+  <div class="bp-card" id="bp-card">
+
+    <div class="bp-header">
+      <div>
+        <div class="bp-network-label" id="lbl-bp-network">RED IBEROAMERICANA DTI</div>
+        <div class="bp-course-name" id="lbl-bp-course">Certificación de Consultores y Auditores DTI</div>
+        <div class="bp-modality" id="lbl-bp-modality">Modalidad 100% virtual asincrónica</div>
+      </div>
+      <div class="bp-header-right">
+        <div class="bp-edition-label" id="lbl-bp-edition-label">Edición</div>
+        <div class="bp-edition-num">3.ª edición</div>
+        <div class="bp-dates">Mayo–julio 2026</div>
+      </div>
+    </div>
+
+    <div class="bp-body">
+      <div id="bp-photo-wrap">
+        <div class="bp-photo-initials">?</div>
+      </div>
+      <div class="bp-main">
+        <div class="bp-route">
+          <div>
+            <div class="bp-origin-code" id="bp-origin-code">—</div>
+            <div class="bp-sub" id="lbl-bp-embarca">Embarca desde</div>
+          </div>
+          <div class="bp-route-mid">
+            <div class="bp-route-line"></div>
+            <div class="bp-arrow">✈</div>
+            <div class="bp-route-line"></div>
+          </div>
+          <div>
+            <div class="bp-dest-code">DTI</div>
+            <div class="bp-sub bp-sub-right" id="lbl-bp-dest-label">Consultor/a DTI</div>
+          </div>
+        </div>
+        <div class="bp-fields">
+          <div>
+            <div class="bp-field-label" id="lbl-bp-passenger">PASAJERO/A</div>
+            <div class="bp-field-value" id="bp-name">—</div>
+          </div>
+          <div>
+            <div class="bp-field-label" id="lbl-bp-dest-work">DESTINO DE TRABAJO</div>
+            <div class="bp-field-value" id="bp-dest">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bp-bio">
+      <div class="bp-section-label" id="lbl-bp-bio">QUIÉN VIAJA</div>
+      <div class="bp-section-text" id="bp-bio">—</div>
+    </div>
+
+    <div class="bp-tear"><div class="bp-tear-line"></div></div>
+
+    <div class="bp-expectativa">
+      <div class="bp-section-label" id="lbl-bp-exp">CON ESTA EXPECTATIVA A BORDO</div>
+      <div class="bp-section-text italic" id="bp-exp">—</div>
+    </div>
+
+    <div class="bp-footer">
+      <div class="bp-barcode" id="bp-barcode"></div>
+      <div class="bp-footer-text">Certificación DTI · Red Iberoamericana</div>
+    </div>
+
+  </div>
+
+  <div class="bp-actions">
+    <button class="btn-action" onclick="resetForm()" id="lbl-btn-edit">← Editar</button>
+    <button class="btn-action primary" onclick="window.print()" id="lbl-btn-print">Guardar / Imprimir</button>
+  </div>
+</div>
+
+<script>
+let photoDataUrl = null;
+const L = {
+  es: {
+    'lbl-network':'RED IBEROAMERICANA DTI','lbl-edition':'3.ª edición','lbl-dates':'Mayo–julio 2026',
+    'lbl-form-title':'Tu boarding pass de embarque',
+    'lbl-form-sub':'Completá los datos y generá tu tarjeta para compartir en el Padlet del curso.',
+    'lbl-photo':'Foto','lbl-photo-add':'Agregar',
+    'lbl-photo-hint':'Subí una foto tuya. Se mostrará en tu tarjeta y no se envía a ningún servidor.',
+    'lbl-photo-change':'Cambiar foto',
+    'lbl-name-label':'Nombre completo','lbl-country-label':'País / Ciudad de origen',
+    'lbl-dest-label':'Destino de trabajo o interés',
+    'lbl-bio-label':'Quién viaja',
+    'lbl-bio-hint':'Contá brevemente quién sos y desde dónde llegás al mundo del DTI',
+    'lbl-exp-label':'Con esta expectativa a bordo',
+    'lbl-btn-generate':'✈ Generar mi boarding pass',
+    'lbl-bp-network':'RED IBEROAMERICANA DTI',
+    'lbl-bp-course':'Certificación de Consultores y Auditores DTI',
+    'lbl-bp-modality':'Modalidad 100% virtual asincrónica',
+    'lbl-bp-edition-label':'Edición',
+    'lbl-bp-embarca':'Embarca desde','lbl-bp-dest-label':'Consultor/a DTI',
+    'lbl-bp-passenger':'PASAJERO/A','lbl-bp-dest-work':'DESTINO DE TRABAJO',
+    'lbl-bp-bio':'QUIÉN VIAJA','lbl-bp-exp':'CON ESTA EXPECTATIVA A BORDO',
+    'lbl-btn-edit':'← Editar','lbl-btn-print':'Guardar / Imprimir',
+  },
+  pt: {
+    'lbl-network':'REDE IBERO-AMERICANA DTI','lbl-edition':'3.ª edição','lbl-dates':'Maio–julho 2026',
+    'lbl-form-title':'Seu boarding pass de embarque',
+    'lbl-form-sub':'Preencha os dados e gere seu cartão para compartilhar no Padlet do curso.',
+    'lbl-photo':'Foto','lbl-photo-add':'Adicionar',
+    'lbl-photo-hint':'Envie uma foto sua. Ela aparecerá no cartão e não é enviada a nenhum servidor.',
+    'lbl-photo-change':'Trocar foto',
+    'lbl-name-label':'Nome completo','lbl-country-label':'País / Cidade de origem',
+    'lbl-dest-label':'Destino de trabalho ou interesse',
+    'lbl-bio-label':'Quem viaja',
+    'lbl-bio-hint':'Conte brevemente quem você é e de onde chega ao mundo do DTI',
+    'lbl-exp-label':'Com esta expectativa a bordo',
+    'lbl-btn-generate':'✈ Gerar meu boarding pass',
+    'lbl-bp-network':'REDE IBERO-AMERICANA DTI',
+    'lbl-bp-course':'Certificação de Consultores e Auditores DTI',
+    'lbl-bp-modality':'Modalidade 100% virtual assíncrona',
+    'lbl-bp-edition-label':'Edição',
+    'lbl-bp-embarca':'Embarca de','lbl-bp-dest-label':'Consultor/a DTI',
+    'lbl-bp-passenger':'PASSAGEIRO/A','lbl-bp-dest-work':'DESTINO DE TRABALHO',
+    'lbl-bp-bio':'QUEM VIAJA','lbl-bp-exp':'COM ESTA EXPECTATIVA A BORDO',
+    'lbl-btn-edit':'← Editar','lbl-btn-print':'Salvar / Imprimir',
+  }
+};
+
+function setLang(lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  for (const [id, val] of Object.entries(L[lang])) {
+    const el = document.getElementById(id); if (el) el.textContent = val;
+  }
+  updateBP();
+}
+
+function getCode(str) {
+  if (!str) return '—';
+  const w = str.trim().split(/\s+/);
+  return w.length >= 2 ? (w[0][0]+w[1][0]).toUpperCase() : str.trim().substring(0,3).toUpperCase();
+}
+function getInitials(n) {
+  if (!n) return '?';
+  const p = n.trim().split(/\s+/);
+  return p.length === 1 ? p[0].substring(0,2).toUpperCase() : (p[0][0]+p[p.length-1][0]).toUpperCase();
+}
+
+function handlePhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoDataUrl = ev.target.result;
+    document.getElementById('photo-preview-img').src = photoDataUrl;
+    document.getElementById('photo-preview-img').style.display = 'block';
+    document.getElementById('photo-placeholder-wrap').style.display = 'none';
+    document.getElementById('lbl-photo-change').style.display = 'block';
+    updateBP();
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateBP() {
+  const name = document.getElementById('f-name').value;
+  document.getElementById('bp-origin-code').textContent = getCode(document.getElementById('f-country').value) || '—';
+  document.getElementById('bp-name').textContent = name || '—';
+  document.getElementById('bp-dest').textContent = document.getElementById('f-dest').value || '—';
+  document.getElementById('bp-bio').textContent  = document.getElementById('f-bio').value  || '—';
+  document.getElementById('bp-exp').textContent  = document.getElementById('f-exp').value  || '—';
+  const wrap = document.getElementById('bp-photo-wrap');
+  wrap.innerHTML = photoDataUrl
+    ? `<img class="bp-photo" src="${photoDataUrl}" alt="">`
+    : `<div class="bp-photo-initials">${getInitials(name)}</div>`;
+}
+
+function generateBarcode() {
+  const bc = document.getElementById('bp-barcode'); bc.innerHTML = '';
+  [18,24,14,20,16,28,12,22,18,26,14,20,16,24,18,12,28,16,22,14,20,18,24,16].forEach(h => {
+    const s = document.createElement('span'); s.style.height = h+'px'; bc.appendChild(s);
+  });
+}
+
+function showBP() {
+  updateBP(); generateBarcode();
+  const sec = document.getElementById('bp-section');
+  sec.classList.add('visible');
+  sec.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function resetForm() {
+  document.getElementById('bp-section').classList.remove('visible');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// init
+for (const [id, val] of Object.entries(L['es'])) {
+  const el = document.getElementById(id); if (el) el.textContent = val;
+}
+</script>
+</body>
+</html>
